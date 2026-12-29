@@ -1,32 +1,34 @@
 import './App.css';
 import {Routes, Route, BrowserRouter, Navigate} from "react-router-dom";
 import {Home} from "./component/home.jsx";
-import {Login} from './pages/login.jsx';
-import {Dashboard} from './Admin-dashboard/Dashboard';
 import {ToastContainer} from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import AddCloth from './Admin-dashboard/AddCloth';
-import {Manage} from './Admin-dashboard/Manage.jsx';
-import AddCategory from './Admin-dashboard/AddCategory.jsx';
-import ProductDetail from './pages/ProductDetail.jsx';
-import CategoryData from './pages/CategoryData.jsx';
-import UpdateData from './Admin-dashboard/UpdateData.jsx';
-import Signup from './pages/Signup.jsx';
-import Cart from './pages/Cart.jsx';
-import AddBanner from './Admin-dashboard/AddBanner.jsx';
 import axios from 'axios';
-import {useEffect, useState} from 'react';
-import AddCoupon from './Admin-dashboard/Coupon.jsx';
-import Shop from './component/Shop.jsx';
-import Checkout from './pages/CheckOut.jsx';
-import Address from './pages/Address.jsx';
-import Orders from './pages/Orders.jsx';
-import OrderStatus from './Admin-dashboard/Orderstatus.jsx';
-import Account from './component/Account.jsx';
-import {AdminForgot} from './pages/AdminForgot.jsx';
-import UserForgot from './pages/UserForgot.jsx';
-import Wishlist from './pages/Wishlist.jsx';
-import {ContactMessages} from './Admin-dashboard/ContactMessage.jsx';
+import {lazy, Suspense, useEffect, useState} from 'react';
+import Loader from './pages/Loader.jsx';
+
+const Login = lazy(() => import('./pages/login.jsx').then(m => ({default: m.Login})));
+const Dashboard = lazy(() => import('./Admin-dashboard/Dashboard').then(m => ({default: m.Dashboard})));
+const AddCloth = lazy(() => import('./Admin-dashboard/AddCloth'));
+const Manage = lazy(() => import('./Admin-dashboard/Manage.jsx').then(m => ({default: m.Manage})));
+const AddCategory = lazy(() => import('./Admin-dashboard/AddCategory.jsx'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail.jsx'));
+const CategoryData = lazy(() => import('./pages/CategoryData.jsx'));
+const UpdateData = lazy(() => import('./Admin-dashboard/UpdateData.jsx'));
+const Signup = lazy(() => import('./pages/Signup.jsx'));
+const Cart = lazy(() => import('./pages/Cart.jsx'));
+const AddBanner = lazy(() => import('./Admin-dashboard/AddBanner.jsx'));
+const AddCoupon = lazy(() => import('./Admin-dashboard/Coupon.jsx'));
+const Shop = lazy(() => import('./component/Shop.jsx'));
+const Checkout = lazy(() => import('./pages/CheckOut.jsx'));
+const Address = lazy(() => import('./pages/Address.jsx'));
+const Orders = lazy(() => import('./pages/Orders.jsx'));
+const OrderStatus = lazy(() => import('./Admin-dashboard/Orderstatus.jsx'));
+const Account = lazy(() => import('./component/Account.jsx'));
+const AdminForgot = lazy(() => import('./pages/AdminForgot.jsx').then(m => ({default: m.AdminForgot})));
+const UserForgot = lazy(() => import('./pages/UserForgot.jsx'));
+const Wishlist = lazy(() => import('./pages/Wishlist.jsx'));
+const ContactMessages = lazy(() => import('./Admin-dashboard/ContactMessage.jsx').then(m => ({default: m.ContactMessages})));
 
 function AdminProtectedRoute({children}) {
   const [loading, setLoading] = useState(true);
@@ -68,7 +70,8 @@ function App() {
   return (
     <>
       <BrowserRouter>
-        <Routes>
+        <Suspense fallback={<Loader />}>
+          <Routes>
 
           <Route path="/" element={<Home />} />
 
@@ -169,7 +172,8 @@ function App() {
           <Route path="/account" element={<Account />} />
           <Route path="/userforgot" element={<UserForgot />} />
 
-        </Routes>
+          </Routes>
+        </Suspense>
       </BrowserRouter>
 
       <ToastContainer position="top-center" autoClose={1000} />

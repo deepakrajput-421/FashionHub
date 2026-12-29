@@ -22,7 +22,8 @@
 
 
     const GetData = async (req, res) => {
-        const ClothData = await AddModel.find({});
+        const ClothData = await AddModel.find({}).lean();
+        res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
         res.json({
             "ClothData": ClothData
         });

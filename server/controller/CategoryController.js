@@ -47,7 +47,8 @@ const CategoryController = async (req, res, next) => {
 
 const GetCategory = async(req, res, next) => {
     try {
-        let review = await CategoryModel.find({});
+        let review = await CategoryModel.find({}).lean();
+        res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
         res.json({ CData: review });
     } catch (error) {
         console.log(error);
@@ -84,8 +85,9 @@ const GetCatData = async (req, res) => {
         const allData = await AddData.find({
             gender: gender,
             category: category
-        });
+        }).lean();
 
+        res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
         res.json({
             success: true,
             CategoryData: allData

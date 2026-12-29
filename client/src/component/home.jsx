@@ -6,31 +6,31 @@ import { Category } from "./Category";
 import Contact from "./contact";
 import About from "./About";
 import Welcome from "./Welcome";
-import Loader from "../pages/Loader";
+import { API_BASE } from "../utlis/apiCache";
 
 export const Home = () => {
-    const [loading, setLoading] = useState(true);
-    const [, setLoadedSections] = useState(new Set());
+    const [pendingSections, setPendingSections] = useState(
+        () => new Set(["navbar", "banner", "category", "collection"])
+    );
+    const [showColdNotice, setShowColdNotice] = useState(false);
 
     useEffect(() => {
-        fetch("https://fashionhub-tj47.onrender.com/health").catch(() => {});
+        fetch(`${API_BASE}/health`, { keepalive: true }).catch(() => {});
+
+        const slowTimer = setTimeout(() => {
+            setShowColdNotice(true);
+        }, 1800);
 
         const handleSectionLoaded = (event) => {
             const section = event.detail;
-
-            setLoadedSections((prev) => {
+            setPendingSections((prev) => {
+                if (!prev.has(section)) return prev;
                 const updated = new Set(prev);
-                updated.add(section);
-
-                if (
-                    updated.has("navbar") &&
-                    updated.has("banner") &&
-                    updated.has("category") &&
-                    updated.has("collection")
-                ) {
-                    setLoading(false);
+                updated.delete(section);
+                if (updated.size === 0) {
+                    clearTimeout(slowTimer);
+                    setShowColdNotice(false);
                 }
-
                 return updated;
             });
         };
@@ -38,6 +38,7 @@ export const Home = () => {
         window.addEventListener("home-section-loaded", handleSectionLoaded);
 
         return () => {
+            clearTimeout(slowTimer);
             window.removeEventListener(
                 "home-section-loaded",
                 handleSectionLoaded
@@ -47,22 +48,22 @@ export const Home = () => {
 
     return (
         <>
-            {loading && <Loader />}
-
-            <div
-                style={{
-                    visibility: loading ? "hidden" : "visible"
-                }}
-            >
-                <Navbar />
+            <Navbar />
+            <main className="fh-main-stage">
                 <Welcome />
                 <Banner />
                 <Category />
                 <Collection />
                 <Contact />
                 <About />
-            </div>
+            </main>
+
+            {showColdNotice && pendingSections.size > 0 && (
+                <div className="fh-coldstart-pill" role="status" aria-live="polite">
+                    <span className="fh-coldstart-dot" aria-hidden="true" />
+                    <span>Syncing live catalog from server...</span>
+                </div>
+            )}
         </>
     );
 };
-

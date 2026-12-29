@@ -21,7 +21,14 @@ app.use(cors({
 
 app.use(cookieParser());
 
-app.use("/uploads", express.static("uploads"));
+app.use(
+    "/uploads",
+    express.static("uploads", {
+        maxAge: "7d",
+        etag: true,
+        lastModified: true
+    })
+);
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 

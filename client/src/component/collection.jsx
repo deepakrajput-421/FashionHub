@@ -2,9 +2,21 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import "./css/collection.css";
 import { useNavigate } from "react-router-dom";
+import {
+    API_BASE,
+    fetchWithCache,
+    getCachedData,
+    getUploadUrl,
+    invalidateCache
+} from "../utlis/apiCache";
 
 export const Collection = () => {
-    const [GetData, setGetData] = useState([]);
+    const [GetData, setGetData] = useState(
+        () => getCachedData("products")?.ClothData || []
+    );
+    const [loading, setLoading] = useState(
+        () => !(getCachedData("products")?.ClothData?.length > 0)
+    );
     const navigate = useNavigate();
 
     const [selectedSizes, setSelectedSizes] = useState({});
@@ -12,26 +24,26 @@ export const Collection = () => {
 
     const Clothdata = async () => {
         try {
-            const result = await axios.get(`https://fashionhub-tj47.onrender.com/GetData`);
-            setGetData(result.data.ClothData || []);
+            const data = await fetchWithCache("products", "/GetData");
+            setGetData(data?.ClothData || []);
         } catch (error) {
             console.log("GET CLOTH ERROR:", error);
+        } finally {
+            setLoading(false);
         }
     };
 
     const getWishlist = async () => {
         try {
-            const response = await axios.get(
-                "https://fashionhub-tj47.onrender.com/wishlist",
-                {
-                    withCredentials: true
-                }
-            );
+            const data = await fetchWithCache("wishlist", "/wishlist", {
+                cacheable: false,
+                axiosConfig: { withCredentials: true }
+            });
 
             const items =
-                response.data?.wishlist?.items ||
-                response.data?.items ||
-                response.data?.WishlistData ||
+                data?.wishlist?.items ||
+                data?.items ||
+                data?.WishlistData ||
                 [];
 
             const wishlistData = {};
@@ -74,6 +86,7 @@ export const Collection = () => {
     loadCollection();
 
     const handleWishlistUpdate = () => {
+        invalidateCache("wishlist");
         getWishlist();
     };
 
@@ -95,7 +108,7 @@ export const Collection = () => {
 
         try {
             const response = await axios.post(
-                "https://fashionhub-tj47.onrender.com/wishlist/toggle",
+                `${API_BASE}/wishlist/toggle`,
                 {
                     productId
                 },
@@ -115,6 +128,7 @@ export const Collection = () => {
                     [String(productId)]: wishlisted
                 }));
 
+                invalidateCache("wishlist");
                 window.dispatchEvent(
                     new Event("wishlist-updated")
                 );
@@ -127,6 +141,25 @@ export const Collection = () => {
 
             console.log("WISHLIST ERROR:", error);
         }
+    };
+
+    const handleCardMove = (e) => {
+        const card = e.currentTarget;
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rx = ((0.5 - py) * 9).toFixed(2);
+        const ry = ((px - 0.5) * 10).toFixed(2);
+        card.style.setProperty("--card-rx", `${rx}deg`);
+        card.style.setProperty("--card-ry", `${ry}deg`);
+        card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+    };
+
+    const handleCardLeave = (e) => {
+        const card = e.currentTarget;
+        card.style.setProperty("--card-rx", "0deg");
+        card.style.setProperty("--card-ry", "0deg");
     };
 
     const getDiscount = (item, index) => {
@@ -237,7 +270,21 @@ export const Collection = () => {
 
                 <div className="collection-grid">
 
-                    {GetData.length > 0 ? (
+                    {loading && GetData.length === 0 ? (
+
+                        Array.from({ length: 8 }).map((_, idx) => (
+                            <div className="fh-product-skeleton" key={idx}>
+                                <div className="fh-skeleton fh-sk-img" />
+                                <div className="fh-sk-body">
+                                    <div className="fh-skeleton fh-sk-line short" />
+                                    <div className="fh-skeleton fh-sk-line" />
+                                    <div className="fh-skeleton fh-sk-line price" />
+                                    <div className="fh-skeleton fh-sk-line btn" />
+                                </div>
+                            </div>
+                        ))
+
+                    ) : GetData.length > 0 ? (
 
                         GetData.slice(0, 8).map(
                             (item, index) => {
@@ -284,11 +331,13 @@ export const Collection = () => {
                                 return (
 
                                     <div
-                                        className="product-card"
+                                        className="product-card fh-3d-card"
                                         key={
                                             item._id ||
                                             index
                                         }
+                                        onMouseMove={handleCardMove}
+                                        onMouseLeave={handleCardLeave}
                                         onClick={() =>
                                             navigate(
                                                 `/product/${item._id}`
@@ -299,11 +348,13 @@ export const Collection = () => {
                                         <div className="collection-product-image-wrapper">
 
                                             <img
-                                                src={`https://fashionhub-tj47.onrender.com/uploads/${item.image}`}
+                                                src={getUploadUrl(item.image)}
                                                 alt={
                                                     item.ClothName ||
                                                     "Product"
                                                 }
+                                                loading="lazy"
+                                                decoding="async"
                                                 className="collection-product-image"
                                             />
 

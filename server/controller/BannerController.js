@@ -31,8 +31,9 @@ const AddBanner = async (req, res) => {
 
 const GetBanner = async (req, res) => {
     try {
-        const result = await BannerModel.find();
+        const result = await BannerModel.find().lean();
 
+        res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
         res.status(200).json({
             BannerData: result
         });

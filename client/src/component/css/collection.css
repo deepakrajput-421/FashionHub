@@ -1164,3 +1164,198 @@
 .collection-wishlist-btn.active {
     color: #e63946 !important;
 }
+
+/* =========================================================
+   FASHIONHUB 3D PRODUCT CARD & SKELETON ENHANCEMENTS
+   ========================================================= */
+.collection-page {
+    background: #faf9f6 !important;
+    font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+}
+
+.collection-title span {
+    font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.26em !important;
+    color: #8f7748 !important;
+}
+
+.collection-title h1 {
+    font-family: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif !important;
+    font-size: clamp(32px, 3.6vw, 48px) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em;
+    color: #121212 !important;
+}
+
+.collection-title p {
+    font-size: 14px !important;
+    color: #6e6a63 !important;
+}
+
+.products-heading h2 {
+    font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif !important;
+    font-size: 26px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
+}
+
+.collection-page .collection-product-info .collection-product-category {
+    font-weight: 700 !important;
+    letter-spacing: 0.14em !important;
+    color: #8f7748 !important;
+}
+
+.collection-page .collection-product-info h2 {
+    font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+}
+
+.collection-page .collection-price-row .current-price {
+    font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.collection-grid {
+    perspective: 1400px;
+}
+
+.collection-page .product-card.fh-3d-card {
+    position: relative;
+    border-radius: 18px !important;
+    border: 1px solid rgba(18, 18, 18, 0.08) !important;
+    background: #ffffff !important;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg));
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.3s ease,
+                border-color 0.3s ease !important;
+    box-shadow: 0 10px 26px rgba(18, 18, 18, 0.06) !important;
+    will-change: transform;
+    cursor: pointer;
+}
+
+.collection-page .product-card.fh-3d-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    background: radial-gradient(
+        circle 220px at var(--mx, 50%) var(--my, 30%),
+        rgba(255, 255, 255, 0.35),
+        rgba(180, 155, 105, 0.08) 45%,
+        transparent 75%
+    );
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+    z-index: 6;
+}
+
+.collection-page .product-card.fh-3d-card:hover {
+    border-color: rgba(180, 155, 105, 0.48) !important;
+    box-shadow: 0 24px 48px -14px rgba(18, 18, 18, 0.22),
+                0 8px 18px rgba(180, 155, 105, 0.14) !important;
+}
+
+.collection-page .product-card.fh-3d-card:hover::after {
+    opacity: 1;
+}
+
+.collection-page .product-card.fh-3d-card .collection-product-image-wrapper {
+    background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f1eee7 100%) !important;
+}
+
+.collection-page .product-card.fh-3d-card:hover .collection-product-image {
+    transform: scale(1.06) translateZ(14px);
+}
+
+.collection-page .product-card.fh-3d-card .discount-badge,
+.collection-page .product-card.fh-3d-card .collection-wishlist-btn {
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+}
+
+.collection-page .product-buttons .collection-buy-btn {
+    background: linear-gradient(135deg, #161616 0%, #2a2722 100%) !important;
+    border-color: #161616 !important;
+}
+
+.collection-page .product-buttons .collection-buy-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #b49b69 0%, #8f7748 100%) !important;
+    border-color: #8f7748 !important;
+}
+
+.collection-view-all-bottom button {
+    border-radius: 999px !important;
+    padding: 12px 30px !important;
+    box-shadow: 0 12px 26px rgba(17, 17, 17, 0.14);
+}
+
+.collection-view-all-bottom button:hover {
+    background: #b49b69 !important;
+    border-color: #b49b69 !important;
+    color: #fff !important;
+    transform: translateY(-2px);
+}
+
+.benefits-section {
+    border-radius: 18px !important;
+    border: 1px solid rgba(18, 18, 18, 0.08) !important;
+    box-shadow: 0 12px 30px rgba(18, 18, 18, 0.05) !important;
+}
+
+/* Skeleton Product Card */
+.fh-product-skeleton {
+    border-radius: 18px;
+    border: 1px solid rgba(18, 18, 18, 0.06);
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(18, 18, 18, 0.04);
+}
+
+.fh-sk-img {
+    width: 100%;
+    height: 220px;
+    border-radius: 0;
+}
+
+.fh-sk-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.fh-sk-line {
+    height: 14px;
+    width: 86%;
+}
+
+.fh-sk-line.short {
+    width: 42%;
+    height: 10px;
+}
+
+.fh-sk-line.price {
+    width: 55%;
+    height: 20px;
+}
+
+.fh-sk-line.btn {
+    width: 100%;
+    height: 36px;
+    border-radius: 8px;
+}
+
+@media (hover: none) {
+    .collection-page .product-card.fh-3d-card {
+        transform: none !important;
+    }
+    .collection-page .product-card.fh-3d-card::after {
+        display: none;
+    }
+}

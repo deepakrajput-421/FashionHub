@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import axios from "axios";
 import { Link, useLocation } from "react-router-dom";
 import { FaHeart, FaSearch, FaChevronDown, FaTimes } from "react-icons/fa";
 import "./css/Shop.css";
 import Navbar from "./navbar";
+import { fetchWithCache, getCachedData } from "../utlis/apiCache";
 
 const PRICE_MIN = 0;
 const PRICE_MAX = 100000;
@@ -22,7 +22,9 @@ const Shop = () => {
     const location = useLocation();
     const savedFilters = getSavedFilters();
 
-    const [products, setProducts] = useState([]);
+    const [products, setProducts] = useState(
+        () => getCachedData("products")?.ClothData || []
+    );
     const [search, setSearch] = useState(savedFilters.search || "");
     const [category, setCategory] = useState(savedFilters.category || "All");
     const [gender, setGender] = useState(savedFilters.gender || []);
@@ -71,18 +73,16 @@ const Shop = () => {
     useEffect(() => {
         const getProducts = async () => {
             try {
-                const response = await axios.get(
-                    "https://fashionhub-tj47.onrender.com/GetData"
-                );
+                const payload = await fetchWithCache("products", "/GetData");
 
                 const data =
-                    response.data?.ClothData ||
-                    response.data?.Data ||
-                    response.data?.data ||
-                    response.data?.ProductData ||
-                    response.data?.AddData ||
-                    response.data?.products ||
-                    response.data;
+                    payload?.ClothData ||
+                    payload?.Data ||
+                    payload?.data ||
+                    payload?.ProductData ||
+                    payload?.AddData ||
+                    payload?.products ||
+                    payload;
 
                 setProducts(Array.isArray(data) ? data : []);
             } catch (error) {
@@ -664,6 +664,8 @@ const Shop = () => {
                                                     alt={
                                                         product.ClothName
                                                     }
+                                                    loading="lazy"
+                                                    decoding="async"
                                                 />
 
                                                 {outOfStock && (

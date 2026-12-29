@@ -1,18 +1,25 @@
-import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaHouseDamage, FaShoppingBag, FaShoppingCart } from "react-icons/fa";
 import { FiHeart } from "react-icons/fi";
 import { FiUser, FiSearch, FiX } from "react-icons/fi";
 import "./css/Navbar.css";
+import {
+    fetchWithCache,
+    getCachedData,
+    invalidateCache
+} from "../utlis/apiCache";
 
 export const Navbar = () => {
     const navigate = useNavigate();
 
     const [navOpen, setNavOpen] = useState(false);
-    const [AllCategory, setAllCategory] = useState([]);
+    const [AllCategory, setAllCategory] = useState(
+        () => getCachedData("categories")?.CData || []
+    );
     const [cartCount, setCartCount] = useState(0);
     const [wishlistCount, setWishlistCount] = useState(0);
+    const [scrolled, setScrolled] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const [searchText, setSearchText] = useState("");
 
@@ -20,11 +27,8 @@ export const Navbar = () => {
 
     const GetAllCategory = async () => {
         try {
-            const res = await axios.get(
-                "https://fashionhub-tj47.onrender.com/getcategory"
-            );
-
-            setAllCategory(res.data.CData || []);
+            const data = await fetchWithCache("categories", "/getcategory");
+            setAllCategory(data?.CData || []);
         } catch (error) {
             console.log("GET CATEGORY ERROR:", error);
         }
@@ -32,15 +36,13 @@ export const Navbar = () => {
 
     const fetchCartCount = async () => {
         try {
-            const res = await axios.get(
-                "https://fashionhub-tj47.onrender.com/cart",
-                {
-                    withCredentials: true
-                }
-            );
+            const data = await fetchWithCache("cart", "/cart", {
+                cacheable: false,
+                axiosConfig: { withCredentials: true }
+            });
 
-            if (res.data.success) {
-                const items = res.data.items || [];
+            if (data?.success) {
+                const items = data.items || [];
                 setCartCount(items.length);
             }
         } catch (error) {
@@ -50,44 +52,60 @@ export const Navbar = () => {
 
     const fetchWishlistCount = async () => {
         try {
-            const res = await axios.get(
-                "https://fashionhub-tj47.onrender.com/wishlist",
-                {
-                    withCredentials: true
-                }
-            );
+            const data = await fetchWithCache("wishlist", "/wishlist", {
+                cacheable: false,
+                axiosConfig: { withCredentials: true }
+            });
 
-            if (res.data.success) {
-                setWishlistCount((res.data.items || []).length);
+            if (data?.success) {
+                setWishlistCount((data.items || []).length);
             }
         } catch (error) {
             setWishlistCount(0);
         }
     };
 
-   useEffect(() => {
-    const loadNavbarData = async () => {
-        await Promise.all([
-            GetAllCategory(),
-            fetchCartCount(),
-            fetchWishlistCount()
-        ]);
+    useEffect(() => {
+        const loadNavbarData = async () => {
+            await Promise.all([
+                GetAllCategory(),
+                fetchCartCount(),
+                fetchWishlistCount()
+            ]);
 
-        window.dispatchEvent(
-            new CustomEvent("home-section-loaded", {
-                detail: "navbar"
-            })
-        );
-    };
+            window.dispatchEvent(
+                new CustomEvent("home-section-loaded", {
+                    detail: "navbar"
+                })
+            );
+        };
 
-    loadNavbarData();
+        loadNavbarData();
 
-    window.addEventListener("cart-updated", fetchCartCount);
+        const handleCartUpdated = () => {
+            invalidateCache("cart");
+            fetchCartCount();
+        };
 
-    return () => {
-        window.removeEventListener("cart-updated", fetchCartCount);
-    };
-}, []);
+        const handleWishlistUpdated = () => {
+            invalidateCache("wishlist");
+            fetchWishlistCount();
+        };
+
+        const handleScroll = () => {
+            setScrolled(window.scrollY > 14);
+        };
+
+        window.addEventListener("cart-updated", handleCartUpdated);
+        window.addEventListener("wishlist-updated", handleWishlistUpdated);
+        window.addEventListener("scroll", handleScroll, { passive: true });
+
+        return () => {
+            window.removeEventListener("cart-updated", handleCartUpdated);
+            window.removeEventListener("wishlist-updated", handleWishlistUpdated);
+            window.removeEventListener("scroll", handleScroll);
+        };
+    }, []);
 
     const openSearch = () => {
         closeNav();
@@ -124,7 +142,7 @@ export const Navbar = () => {
 
     return (
         <>
-            <nav className="fh-navbar navbar navbar-expand-lg bg-white fixed-top">
+            <nav className={`fh-navbar navbar navbar-expand-lg fixed-top ${scrolled ? "fh-navbar-scrolled" : ""}`}>
 
                 <div className="container-fluid px-3 px-md-5">
 
